@@ -1,24 +1,125 @@
+import { Link, NavLink, useLocation } from "react-router-dom";
+import "./Header.css";
+import { useContext, useEffect, useState } from "react";
+import { MdAddShoppingCart } from "react-icons/md";
+import { BookContext } from "../ContextBook/ContextBook";
 
-import { NavLink, useLocation } from "react-router-dom";
-import './Header.css'
-import {useEffect, useState } from "react";
 const Header = () => {
-
+  const { user, signUpUser } = useContext(BookContext);
   const location = useLocation();
- 
-  const [activeRoute,setActiveRoute]=useState(location.pathname);
+  const [activeRoute, setActiveRoute] = useState(location.pathname);
+  const [cartCount, setCartCount] = useState(0); // 🔢 Cart count state
 
-  useEffect(()=>{
-    setActiveRoute(location.pathname)
-  },[location])
+  const handleLogOut = () => {
+    signUpUser()
+      .then(() => console.log("user login successfully"))
+      .catch((error) => console.error(error));
+  };
 
-    const links =<>
-        <NavLink className={`${activeRoute === "/" ? "btn activeRoute":"btn"}`} to={"/"}>Home</NavLink>
-        <NavLink className={`${activeRoute === "/list" ? "btn activeRoute":"btn"}`} to={"/list"}>Listed Books</NavLink>
-        <NavLink className={`${activeRoute === "/read" ? "btn activeRoute":"btn"}`} to={"/read"}>Pages To Read</NavLink>
-        <NavLink className={`${activeRoute === "/fav" ? "btn activeRoute" : "btn"}`} to={"/fav"}>Favourites</NavLink>
-        <NavLink className={`${activeRoute === "/blogs" ? "btn activeRoute" : "btn"}`} to={"/blogs"}>Blogs</NavLink>
+  useEffect(() => {
+    setActiveRoute(location.pathname);
+
+    // Load initial cart data from localStorage
+    const storedCart = JSON.parse(localStorage.getItem("cart")) || [];
+    setCartCount(storedCart.length);
+
+    // Listener function for cart update
+    const updateCartCount = () => {
+      const updatedCart = JSON.parse(localStorage.getItem("cart")) || [];
+      setCartCount(updatedCart.length);
+    };
+
+    // Add custom event listener for cart update
+    window.addEventListener("cartUpdated", updateCartCount);
+
+    return () => {
+      window.removeEventListener("cartUpdated", updateCartCount);
+    };
+  }, [location]);
+  
+  const links = (
+    <>
+      <NavLink
+        className={`px-6 py-3 font-bold  hover:bg-blue-100 btn rounded-lg  transform transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl active:translate-y-1  ${activeRoute === "/" ? "btn activeRoute" : "btn"}`}
+        to={"/"}
+      >
+        Home
+      </NavLink>
+      
+      <NavLink
+        className={` px-6 py-3 font-bold  hover:bg-blue-100  btn rounded-lg  transform transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl active:translate-y-1  ${activeRoute === "/list" ? "btn activeRoute" : "btn"}`}
+        to={"/list"}
+      >
+        Listed Books
+      </NavLink>
+      <NavLink
+        className={` px-6 py-3 font-bold  hover:bg-blue-100  btn rounded-lg  transform transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl ${
+          activeRoute === "/visitor-read" ? "btn activeRoute" : "btn"
+        }`}
+        to={"/visitor-read"}
+      >
+        Pages To Read
+      </NavLink>
+      <NavLink
+        className={` px-6 py-3 font-bold  hover:bg-blue-100  btn rounded-lg transform transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl  ${activeRoute === "/blogs" ? "btn activeRoute" : "btn"}`}
+        to={"/blogs"}
+      >
+        Blogs
+      </NavLink>
+      <NavLink
+        className={` px-6 py-3 font-bold  hover:bg-blue-100  btn rounded-lg transform transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl  ${activeRoute === "/blogs" ? "btn activeRoute" : "btn"}`}
+        to={"/admin"}
+      >
+        Admin Panel
+      </NavLink>
+      <div className="ml-40 flex gap-5">
+        <NavLink className={`px-6 py-3 font-bold text-white bg-green-400 hover:bg-blue-200 hover:text-black btn rounded-lg  transform transition-all duration-300 hover:-translate-y-1  hover:shadow-2xl" ${
+            activeRoute === "/sign-up" ? "btn activeRoute" : "btn"
+          }`}
+          to={"/sign-up"}
+        >
+          Sign Up
+        </NavLink>
+
+        
+          
+          {user ? (
+            <>
+              <a
+                onClick={handleLogOut}
+                className="px-6 py-3 font-bold text-white bg-red-400 hover:bg-blue-200 hover:text-black  btn rounded-lg  transform transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl "
+                
+                title={user.email} 
+              >
+                Sign Out
+              </a>
+            </>
+          ) : (
+            <>
+              <Link to={"/sign-in"}>
+                <button className="px-6 py-3 font-bold text-white bg-blue-400 hover:bg-green-200 hover:text-black btn rounded-lg shadow-xl transform transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl active:translate-y-1 active:shadow-inner">Sign In</button>
+              </Link>
+            </>
+          )}
+      
+
+       
+        <NavLink
+          className={`relative px-6 py-3 font-bold  hover:bg-blue-100  btn rounded-lg  transform transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl active:translate-y-1 active:shadow-inner ${
+            activeRoute === "/card" ? "btn activeRoute" : "btn"
+          }`}
+          to={"/card"}
+        >
+          <MdAddShoppingCart className="text-2xl" />
+          {cartCount > 0 && (
+            <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">
+              {cartCount}
+            </span>
+          )}
+        </NavLink>
+      </div>
     </>
+  );
 
   return (
     <div>
@@ -48,16 +149,12 @@ const Header = () => {
               {links}
             </ul>
           </div>
-          <h1 className="btn btn-ghost text-xl invisible md:visible">Book Vibe</h1>
+          <h1 className="font-bold ml-3  hover:text-4xl text-3xl invisible md:visible">
+            P-Book Store
+          </h1>
         </div>
         <div className="navbar-center hidden md:flex">
-          <ul className="menu menu-horizontal flex gap-3 px-1">
-            {links}
-          </ul>
-        </div>
-        <div className="navbar-end">
-          <a className="bg-green-500 px-4 py-2 text-white font-bold rounded mr-2">Sign Up</a>
-          <a className="bg-blue-300 px-4 py-2 text-white font-bold rounded">Sign In</a>
+          <ul className="menu menu-horizontal flex gap-3 px-1">{links}</ul>
         </div>
       </div>
     </div>

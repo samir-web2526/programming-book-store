@@ -11,6 +11,10 @@ import PagesToRead from "./components/PagesToRead/PagesToRead";
 import Favourites from "./components/Favourites/Favourites";
 import Blogs from "./components/Blogs/Blogs";
 import ContextBook from "./components/ContextBook/ContextBook";
+import SignUp from "./components/SignUp/SignUp";
+import SignIn from "./components/SignIn/SignIn";
+import Card from "./components/Card/Card";
+import AdminPanel from "./components/AdminPanel/AdminPanel";
 
 const router = createBrowserRouter([
   {
@@ -25,26 +29,38 @@ const router = createBrowserRouter([
       {
         path: "/detail/:id",
         element: <BookDetails></BookDetails>,
-        loader: () => fetch("books.json"),
+        // loader: () => fetch("books.json"),
       },
       {
         path: "/list",
         element: <ListedBooks></ListedBooks>,
-        loader: () => fetch("books.json"),
+        // loader: () => fetch("books.json"),
       },
       {
-        path: "/read",
+        path: "/visitor-read",
         element: <PagesToRead></PagesToRead>,
-        loader: () => fetch("books.json"),
-      },
-      {
-        path: "/fav",
-        element: <Favourites></Favourites>,
+        // loader: () => fetch("books.json"),
       },
       {
         path: "/blogs",
         element: <Blogs></Blogs>,
       },
+      {
+        path:"/sign-up",
+        element:<SignUp></SignUp>
+      },
+      {
+        path:"/sign-in",
+        element:<SignIn></SignIn>
+      },
+      {
+        path:"/card",
+        element:<Card></Card>
+      },
+      {
+        path:"/admin",
+        element:<AdminPanel></AdminPanel>
+      }
     ],
   },
 ]);
